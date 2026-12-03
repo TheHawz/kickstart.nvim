@@ -35,6 +35,7 @@ return {
       vim.keymap.set('n', '<C-S-N>', function() harpoon:list():next() end)
     end,
   },
+
   -- Renders markdown in the buffer itself (headings, tables, code blocks, checkboxes).
   -- Raw text comes back on the cursor line, so you can still edit.
   {
@@ -50,15 +51,16 @@ return {
       { '<leader>vm', '<cmd>RenderMarkdown toggle<cr>', desc = '[V]iew [M]arkdown render toggle' },
     },
   },
+
   -- Browser preview with live reload for markdown (mermaid, KaTeX), HTML and SVG.
   -- No build step; serves the file over a local HTTP server.
   {
     'brianhuster/live-preview.nvim',
     cmd = 'LivePreview',
     keys = {
-      { '<leader>vp', '<cmd>LivePreview start<cr>', desc = '[V]iew [P]review in browser (md/html/svg)' },
+      { '<leader>vp', function() require('custom.livepreview_port').run 'LivePreview start' end, desc = '[V]iew [P]review in browser (md/html/svg)' },
       { '<leader>vP', '<cmd>LivePreview close<cr>', desc = '[V]iew stop [P]review' },
-      { '<leader>vf', '<cmd>LivePreview pick<cr>', desc = '[V]iew pick [F]ile to preview' },
+      { '<leader>vf', function() require('custom.livepreview_port').run 'LivePreview pick' end, desc = '[V]iew pick [F]ile to preview' },
     },
     config = function()
       require('livepreview.config').set {
@@ -70,11 +72,13 @@ return {
       }
     end,
   },
+
   {
     'yousefhadder/markdown-plus.nvim',
     ft = 'markdown',
     opts = {},
   },
+
   {
     'Vigemus/iron.nvim',
     config = function()
@@ -87,7 +91,12 @@ return {
           scratch_repl = true,
           repl_definition = {
             python = {
-              command = { 'uv', 'run', 'ipython', '--no-autoindent' },
+              -- command = { 'uv', 'run', 'ipython', '--no-autoindent' },
+              command = function(meta)
+                local b = meta.current_bufnr or meta.current_buffer or 0
+                local dir = vim.bo[b].buftype == '' and vim.fn.fnamemodify(vim.api.nvim_buf_get_name(b), ':p:h') or vim.fn.getcwd()
+                return { 'uv', 'run', '--directory', dir, 'ipython', '--no-autoindent' }
+              end,
               format = common.bracketed_paste_python,
               block_dividers = { '# %%', '#%%' },
             },
@@ -114,6 +123,7 @@ return {
       vim.keymap.set('n', '<leader>rh', '<cmd>IronHide<cr>', { desc = '[R]EPL [H]ide' })
     end,
   },
+
   {
     'folke/trouble.nvim',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
@@ -125,6 +135,7 @@ return {
     },
     opts = {},
   },
+
   {
     'folke/snacks.nvim',
     priority = 1000,
@@ -142,6 +153,7 @@ return {
       { '<leader>vo', function() vim.ui.open(vim.fn.expand '%:p') end, desc = '[V]iew [O]pen file in system app' },
     },
   },
+
   {
     'hat0uma/csvview.nvim',
     ft = { 'csv', 'tsv' },
@@ -162,6 +174,7 @@ return {
       })
     end,
   },
+
   {
     'mfussenegger/nvim-dap-python',
     ft = 'python',

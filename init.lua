@@ -379,6 +379,7 @@ require('lazy').setup({
         { '<leader>g', group = '[G]oto LSP', mode = { 'n' } },
         { '<leader>r', group = '[R]EPL', mode = { 'n', 'v' } },
         { '<leader>v', group = '[V]iew (images, markdown, html)' },
+        { '<leader>i', group = '[I]A (Claude)', mode = { 'n', 'v' } },
       },
     },
   },
